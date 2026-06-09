@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DataScope — B.Tech Data Engineering Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&family=Playfair+Display:ital,wght@1,700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+:root {
+  --bg: #07080f;
+  --bg2: #0d0f1c;
+  --surface: #111428;
+  --surface2: #181b30;
+  --border: #1f2340;
+  --border2: #2a2f58;
+  --p: #818cf8;       /* indigo */
+  --p2: #6366f1;
+  --teal: #2dd4bf;
+  --pink: #f472b6;
+  --amber: #fbbf24;
+  --green: #4ade80;
+  --red: #f87171;
+  --sky: #38bdf8;
+  --text: #e2e4f0;
+  --muted: #636890;
+  --muted2: #4a4f74;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* GRID BG */
+body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(129,140,248,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(129,140,248,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0}
+
+/* SIDEBAR LAYOUT */
+.layout{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* SIDEBAR */
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:hidden}
+.sidebar-top{padding:24px 20px 20px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.brand-icon{width:38px;height:38px;background:linear-gradient(135deg,var(--p2),var(--teal));border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.brand-icon svg{width:20px;height:20px;fill:white}
+.brand-name{font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:700;letter-spacing:-0.5px}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px}
+
+.nav-section{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted2);margin-bottom:8px;padding:0 8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:all .18s;color:var(--muted);font-size:13px;font-weight:500;margin-bottom:2px;border:1px solid transparent}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:rgba(99,102,241,.15);border-color:rgba(99,102,241,.3);color:var(--p)}
+.nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item.active .nav-icon{opacity:1}
+
+.sidebar-bottom{margin-top:auto;padding:16px 20px;border-top:1px solid var(--border)}
+.student-badge{background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:10px 12px}
+.student-badge .count{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:700;color:var(--p);line-height:1}
+.student-badge .label{font-size:10px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;min-width:0}
+
+/* TOPBAR */
+.topbar{padding:18px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:16px;background:rgba(7,8,15,.8);backdrop-filter:blur(10px);position:sticky;top:0;z-index:50}
+.topbar-title{font-size:16px;font-weight:600}
+.topbar-sub{font-size:11px;color:var(--muted);margin-top:1px;font-family:'JetBrains Mono',monospace}
+.topbar-right{margin-left:auto;display:flex;gap:8px}
+
+/* PANELS */
+.panel{display:none;padding:28px 32px;animation:fadeIn .2s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION HEADING */
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.sh-line{height:2px;width:24px;background:var(--p);border-radius:2px;flex-shrink:0}
+.sh-text{font-size:11px;letter-spacing:2.5px;text-transform:uppercase;color:var(--p);font-weight:600}
+.sh-rule{flex:1;height:1px;background:var(--border)}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+.card-sm{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px}
+
+/* GRID HELPERS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.g-5-3{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+
+/* STAT CARDS */
+.stat-card{border-radius:14px;padding:20px 22px;position:relative;overflow:hidden;border:1px solid}
+.stat-card.c-indigo{background:rgba(99,102,241,.08);border-color:rgba(99,102,241,.2)}
+.stat-card.c-teal{background:rgba(45,212,191,.08);border-color:rgba(45,212,191,.2)}
+.stat-card.c-pink{background:rgba(244,114,182,.08);border-color:rgba(244,114,182,.2)}
+.stat-card.c-amber{background:rgba(251,191,36,.08);border-color:rgba(251,191,36,.2)}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:700;line-height:1}
+.stat-card.c-indigo .stat-val{color:var(--p)}
+.stat-card.c-teal .stat-val{color:var(--teal)}
+.stat-card.c-pink .stat-val{color:var(--pink)}
+.stat-card.c-amber .stat-val{color:var(--amber)}
+.stat-lbl{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:6px}
+.stat-glow{position:absolute;top:-20px;right:-20px;width:80px;height:80px;border-radius:50%;opacity:.15;filter:blur(20px)}
+.stat-card.c-indigo .stat-glow{background:var(--p)}
+.stat-card.c-teal .stat-glow{background:var(--teal)}
+.stat-card.c-pink .stat-glow{background:var(--pink)}
+.stat-card.c-amber .stat-glow{background:var(--amber)}
+
+/* FORM INPUTS */
+label.lbl{display:block;font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;margin-top:16px}
+label.lbl:first-child{margin-top:0}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:'Space Grotesk',sans-serif;font-size:13px;padding:10px 14px;outline:none;transition:border-color .2s}
+input:focus,select:focus,textarea:focus{border-color:var(--p)}
+select option{background:var(--surface)}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border:none;border-radius:8px;font-family:'Space Grotesk',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.3px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn-primary{background:var(--p2);color:#fff}
+.btn-primary:hover{background:var(--p);transform:translateY(-1px)}
+.btn-teal{background:rgba(45,212,191,.15);border:1px solid rgba(45,212,191,.3);color:var(--teal)}
+.btn-teal:hover{background:rgba(45,212,191,.25)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text)}
+.btn-outline:hover{border-color:var(--p);color:var(--p)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-ghost:hover{color:var(--red);border-color:var(--red)}
+.btn-sm{padding:6px 12px;font-size:11px}
+
+/* SUBJECTS */
+.sub-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sub-tag{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);border-radius:20px;padding:5px 12px;font-size:11px;display:flex;align-items:center;gap:7px;color:var(--p)}
+.sub-tag button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px;line-height:1;padding:0}
+.sub-tag button:hover{color:var(--pink)}
+.add-sub{display:flex;gap:8px;margin-top:10px}
+.add-sub input{flex:1}
+
+/* MARKS ROW */
+.marks-grid{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mark-row{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:9px 14px}
+.mark-subject{font-size:11px;color:var(--muted);width:140px;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.mark-row input{flex:1;padding:6px 10px;border-radius:6px;font-size:13px}
+.mark-out{font-size:11px;color:var(--muted2);white-space:nowrap}
+.mark-bar{height:3px;border-radius:2px;background:var(--border);overflow:hidden;width:60px;flex-shrink:0}
+.mark-bar-fill{height:100%;border-radius:2px;background:var(--p);transition:width .3s}
+
+/* STUDENTS LIST */
+.stu-list{display:flex;flex-direction:column;gap:6px;max-height:520px;overflow-y:auto}
+.stu-item{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px 14px;cursor:pointer;transition:all .15s}
+.stu-item:hover,.stu-item.sel{border-color:var(--p);background:rgba(99,102,241,.06)}
+.stu-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0}
+.stu-name{font-size:13px;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stu-roll{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.stu-pct{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;flex-shrink:0}
+.badge{font-size:10px;font-weight:700;letter-spacing:.8px;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.badge-pass{background:rgba(74,222,128,.12);color:var(--green)}
+.badge-fail{background:rgba(248,113,113,.12);color:var(--red)}
+.badge-na{background:var(--surface);color:var(--muted)}
+
+/* SEARCH */
+.search-row{display:flex;gap:8px;margin-bottom:12px}
+.search-input{flex:1;padding:8px 14px;font-size:12px}
+
+/* CSV ZONE */
+.drop-zone{border:2px dashed var(--border2);border-radius:12px;padding:40px;text-align:center;cursor:pointer;transition:all .2s}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--p);background:rgba(99,102,241,.04)}
+.drop-icon{font-size:40px;margin-bottom:10px}
+.drop-zone p{font-size:12px;color:var(--muted);line-height:1.7}
+
+/* CHART CARDS */
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px}
+.chart-title{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.chart-dot{width:8px;height:8px;border-radius:50%}
+
+/* RANK INDICATOR */
+.rank-pill{font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:700}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{background:var(--bg2);padding:11px 14px;text-align:left;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;font-weight:600;cursor:pointer;user-select:none;transition:color .15s}
+thead th:hover{color:var(--p)}
+tbody tr{border-bottom:1px solid rgba(31,35,64,.5);transition:background .12s}
+tbody tr:hover{background:rgba(99,102,241,.04)}
+tbody td{padding:10px 14px;white-space:nowrap}
+
+/* PAGINATION */
+.pagination{display:flex;align-items:center;gap:8px;margin-top:16px;justify-content:center}
+.pg-btn{padding:6px 14px;border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--muted);cursor:pointer;font-size:12px;transition:all .15s;font-family:'Space Grotesk',sans-serif}
+.pg-btn:hover:not(:disabled){border-color:var(--p);color:var(--p)}
+.pg-btn:disabled{opacity:.4;cursor:default}
+.pg-info{font-size:12px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* GRADE BADGE */
+.g-badge{width:26px;height:26px;border-radius:6px;display:inline-grid;place-items:center;font-weight:700;font-size:11px;font-family:'JetBrains Mono',monospace}
+
+/* GRADE LEGEND */
+.grade-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.gl-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+.gl-dot{width:10px;height:10px;border-radius:3px}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--surface);border:1px solid var(--p);border-radius:10px;padding:13px 20px;font-size:13px;transform:translateY(70px);opacity:0;transition:all .3s cubic-bezier(.34,1.56,.64,1);z-index:9999;display:flex;align-items:center;gap:8px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--teal);flex-shrink:0}
+
+/* PIPELINE HEADER DECO */
+.pipeline-deco{display:flex;align-items:center;gap:0;margin-bottom:24px;overflow:hidden;border-radius:10px;border:1px solid var(--border)}
+.pipe-step{flex:1;padding:10px 14px;background:var(--surface2);text-align:center;font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--muted);position:relative;border-right:1px solid var(--border)}
+.pipe-step:last-child{border-right:none}
+.pipe-step.active-pipe{background:rgba(99,102,241,.12);color:var(--p)}
+.pipe-step span{display:block;font-size:8px;letter-spacing:1px;text-transform:uppercase;margin-top:2px;opacity:.6}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+
+/* EMPTY */
+.empty{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty .ei{font-size:40px;opacity:.3;margin-bottom:10px}
+
+/* ANALYSIS TOP ROW */
+.analysis-header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.analysis-header h2{font-size:20px;font-weight:700}
+.analysis-header .dept{font-family:'Playfair Display',serif;font-style:italic;font-size:14px;color:var(--muted);margin-top:2px}
+
+/* PERFORMANCE HEATMAP MINI */
+.heat-row{display:flex;gap:2px;margin-top:4px}
+.heat-cell{width:14px;height:14px;border-radius:2px}
+
+/* SUBJECT INSIGHTS MINI BARS */
+.sub-insight{margin-bottom:10px}
+.sub-insight-name{font-size:11px;color:var(--muted);margin-bottom:4px;font-family:'JetBrains Mono',monospace;display:flex;justify-content:space-between}
+.sub-bar-bg{height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.sub-bar-fill{height:100%;border-radius:3px;transition:width .6s cubic-bezier(.22,1,.36,1)}
+
+/* TOPPERS */
+.topper-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.topper-row:last-child{border:none}
+.topper-rank{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:700;width:32px;flex-shrink:0;color:var(--muted2)}
+.topper-rank.gold{color:var(--amber)}
+.topper-rank.silver{color:#9ca3af}
+.topper-rank.bronze{color:#b97742}
+
+/* EXPORT BAR */
+.export-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;padding:14px 18px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;align-items:center}
+.export-bar span{font-size:11px;color:var(--muted);margin-right:4px;font-family:'JetBrains Mono',monospace}
+
+/* FILTER ROW */
+.filter-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.filter-select{background:var(--surface2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:7px 12px;font-size:12px;font-family:'Space Grotesk',sans-serif;outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--p)}
+
+@media(max-width:900px){
+.sidebar{width:56px}
+.sidebar .brand-name,.sidebar .brand-sub,.sidebar .nav-item span,.sidebar .nav-section,.sidebar-bottom .student-badge{display:none}
+.g4,.g3{grid-template-columns:1fr 1fr}
+.g2,.g-5-3{grid-template-columns:1fr}
+.main .panel{padding:18px}
+.topbar{padding:14px 18px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><path d="M4 5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5zm0 7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-3zm1 6a1 1 0 0 0 0 2h4a1 1 0 0 0 0-2H5z"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">DataScope</div>
+        <div class="brand-sub">Result Engine</div>
+      </div>
+    </div>
+
+    <div class="nav-section">Navigation</div>
+
+    <div class="nav-item active" onclick="nav('dashboard')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+      <span>Dashboard</span>
+    </div>
+    <div class="nav-item" onclick="nav('entry')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5m-1.414-9.414a2 2 0 1 1 2.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span>Manual Entry</span>
+    </div>
+    <div class="nav-item" onclick="nav('import')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M7 16a4 4 0 0 1-.88-7.903A5 5 0 1 1 15.9 6L16 6a5 5 0 0 1 1 9.9M15 13l-3 3m0 0l-3-3m3 3V8"/></svg>
+      <span>CSV Import</span>
+    </div>
+    <div class="nav-item" onclick="nav('analysis')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19v-6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2zm0 0V9a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v10m-6 0a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2m0 0V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z"/></svg>
+      <span>Analytics</span>
+    </div>
+    <div class="nav-item" onclick="nav('config')">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>
+      <span>Settings</span>
+    </div>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="student-badge">
+      <div class="count" id="sb-count">0</div>
+      <div class="label">Students</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-sub" id="topbar-sub">B.Tech Data Engineering — Semester V</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇ CSV</button>
+      <button class="btn btn-primary btn-sm" onclick="exportPDF()">⬇ PDF</button>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="panel active" id="panel-dashboard">
+    <!-- PIPELINE DECO -->
+    <div class="pipeline-deco">
+      <div class="pipe-step active-pipe">🐍 Python &amp; DSA<span>core</span></div>
+      <div class="pipe-step">🗄 SQL<span>storage</span></div>
+      <div class="pipe-step">🐘 Hadoop<span>big data</span></div>
+      <div class="pipe-step">⚡ Spark<span>stream</span></div>
+      <div class="pipe-step">🤖 ML<span>model</span></div>
+      <div class="pipe-step">☁ Cloud<span>deploy</span></div>
+      <div class="pipe-step">📊 BI &amp; Viz<span>insight</span></div>
+      <div class="pipe-step">🔄 ETL<span>pipeline</span></div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="g4" style="margin-bottom:24px">
+      <div class="stat-card c-indigo">
+        <div class="stat-glow"></div>
+        <div class="stat-lbl">Enrolled</div>
+        <div class="stat-val" id="d-total">0</div>
+        <div class="stat-sub">students</div>
+      </div>
+      <div class="stat-card c-teal">
+        <div class="stat-glow"></div>
+        <div class="stat-lbl">Pass Rate</div>
+        <div class="stat-val" id="d-pass">—</div>
+        <div class="stat-sub" id="d-pass-n">— passed</div>
+      </div>
+      <div class="stat-card c-pink">
+        <div class="stat-glow"></div>
+        <div class="stat-lbl">Failed</div>
+        <div class="stat-val" id="d-fail">—</div>
+        <div class="stat-sub">students</div>
+      </div>
+      <div class="stat-card c-amber">
+        <div class="stat-glow"></div>
+        <div class="stat-lbl">Class Avg</div>
+        <div class="stat-val" id="d-avg">—</div>
+        <div class="stat-sub">percentage</div>
+      </div>
+    </div>
+
+    <div class="g-5-3" style="margin-bottom:24px">
+      <!-- CHARTS -->
+      <div class="chart-card">
+        <div class="chart-title">
+          <div class="chart-dot" style="background:var(--p)"></div>
+          Subject-wise Average Scores
+        </div>
+        <div style="height:240px"><canvas id="bar-chart"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">
+          <div class="chart-dot" style="background:var(--teal)"></div>
+          Grade Distribution
+        </div>
+        <div style="height:180px"><canvas id="doughnut-chart"></canvas></div>
+        <div class="grade-legend" id="grade-legend"></div>
+      </div>
+    </div>
+
+    <!-- TOP 5 + SUBJECT INSIGHT -->
+    <div class="g2">
+      <div class="card">
+        <div class="sh"><div class="sh-line"></div><div class="sh-text">Top Performers</div><div class="sh-rule"></div></div>
+        <div id="toppers-list"></div>
+      </div>
+      <div class="card">
+        <div class="sh"><div class="sh-line"></div><div class="sh-text">Subject Insights</div><div class="sh-rule"></div></div>
+        <div id="subject-insights"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ENTRY ═══ -->
+  <div class="panel" id="panel-entry">
+    <div class="g2">
+      <div>
+        <div class="sh"><div class="sh-line"></div><div class="sh-text">Add / Edit Student</div><div class="sh-rule"></div></div>
+        <div class="card">
+          <label class="lbl">Student Name</label>
+          <input type="text" id="stu-name" placeholder="Full name">
+          <label class="lbl">Roll Number</label>
+          <input type="text" id="stu-roll" placeholder="e.g. 001">
+          <label class="lbl">Marks per Subject</label>
+          <div class="marks-grid" id="marks-grid"></div>
+          <div style="display:flex;gap:8px;margin-top:18px">
+            <button class="btn btn-primary" style="flex:1" onclick="addStudent()">+ Add Student</button>
+            <button class="btn btn-ghost btn-sm" onclick="clearForm()">Clear</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sh"><div class="sh-line"></div><div class="sh-text">Students <span id="stu-list-count" style="color:var(--muted);font-size:10px"></span></div><div class="sh-rule"></div></div>
+        <div class="search-row">
+          <input type="text" class="search-input" id="stu-search" placeholder="Search by name or roll..." oninput="renderStudentsList()">
+        </div>
+        <div class="stu-list" id="stu-list">
+          <div class="empty"><div class="ei">🎓</div><p>No students yet.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ IMPORT ═══ -->
+  <div class="panel" id="panel-import">
+    <div class="g2">
+      <div>
+        <div class="sh"><div class="sh-line"></div><div class="sh-text">Upload CSV</div><div class="sh-rule"></div></div>
+        <div class="card">
+          <div class="drop-zone" id="drop-zone" onclick="document.getElementById('csv-file').click()"
+               ondragover="event.preventDefault();this.classList.add('drag')"
+               ondragleave="this.classList.remove('drag')"
+               ondrop="handleDrop(event)">
+            <div class="drop-icon">📂</div>
+            <p><strong style="color:var(--p)">Click to upload</strong> or drag & drop<br>your CSV file here</p>
+            <p style="margin-top:8px;font-size:10px;color:var(--muted2)">Format: Name, Roll, [8 subject marks]</p>
+          </div>
+          <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="handleCSVFile(event)">
+          <div id="csv-status" style="margin-top:14px"></div>
+          <div style="margin-top:14px">
+            <button class="btn btn-teal" style="width:100%" onclick="downloadTemplate()">⬇ Download Template CSV</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="sh"><div class="sh-line"></div><div class="sh-text">CSV Format Guide</div><div class="sh-rule"></div></div>
+        <div class="card">
+          <p style="font-size:12px;color:var(--muted);line-height:2">
+            <strong style="color:var(--teal)">Column Order:</strong><br>
+            Name, Roll, Python&DSA, SQL, Hadoop, Spark, ML, Cloud, DataViz, ETL<br><br>
+            <strong style="color:var(--teal)">Example Row:</strong><br>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--p)">Priya Sharma,001,88,76,92,85,80,74,91,78</span><br><br>
+            <strong style="color:var(--teal)">Rules:</strong><br>
+            • First row = header (will be skipped)<br>
+            • Marks: 0–100 per subject<br>
+            • Pass mark: 40 per subject<br>
+            • Duplicate rolls = auto-update
+          </p>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <div class="sh"><div class="sh-line"></div><div class="sh-text">Quick Actions</div><div class="sh-rule"></div></div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+            <button class="btn btn-outline" onclick="nav('entry')">✏ Add Manually</button>
+            <button class="btn btn-ghost" onclick="if(confirm('Clear all data?')){students=[];renderStudentsList();updateBadge();toast('All data cleared')}">🗑 Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ANALYSIS ═══ -->
+  <div class="panel" id="panel-analysis">
+    <div class="export-bar">
+      <span>EXPORT:</span>
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">⬇ Full CSV</button>
+      <button class="btn btn-outline btn-sm" onclick="exportPassCSV()">⬇ Passed Only</button>
+      <button class="btn btn-outline btn-sm" onclick="exportFailCSV()">⬇ Failed Only</button>
+      <button class="btn btn-primary btn-sm" onclick="exportPDF()">⬇ PDF Report</button>
+    </div>
+
+    <div class="filter-row">
+      <select class="filter-select" id="f-grade" onchange="renderTable()">
+        <option value="">All Grades</option>
+        <option>A</option><option>B</option><option>C</option><option>D</option><option>F</option>
+      </select>
+      <select class="filter-select" id="f-status" onchange="renderTable()">
+        <option value="">All Status</option>
+        <option value="PASS">Pass</option>
+        <option value="FAIL">Fail</option>
+      </select>
+      <select class="filter-select" id="f-sort" onchange="renderTable()">
+        <option value="roll">Sort: Roll No</option>
+        <option value="pct-desc">Sort: % High→Low</option>
+        <option value="pct-asc">Sort: % Low→High</option>
+        <option value="name">Sort: Name A–Z</option>
+      </select>
+      <input type="text" id="f-search" placeholder="Search name / roll..." style="flex:1;max-width:220px;padding:8px 12px;font-size:12px" oninput="renderTable()">
+      <span id="tbl-count" style="font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-left:auto"></span>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead id="tbl-head"></thead>
+        <tbody id="tbl-body"></tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+
+  <!-- ═══ CONFIG ═══ -->
+  <div class="panel" id="panel-config">
+    <div class="g2">
+      <div class="card">
+        <div class="sh"><div class="sh-line"></div><div class="sh-text">Class Settings</div><div class="sh-rule"></div></div>
+        <label class="lbl">Class / Batch Name</label>
+        <input type="text" id="cfg-class" value="B.Tech Data Engineering — Sem V (2024–25)">
+        <label class="lbl">Max Marks (per subject)</label>
+        <input type="number" id="cfg-max" value="100" min="1">
+        <label class="lbl">Pass Mark (per subject)</label>
+        <input type="number" id="cfg-pass" value="40" min="0">
+        <label class="lbl">Grading Scale</label>
+        <select id="cfg-scale">
+          <option value="percent">Percentage-based</option>
+          <option value="absolute">Absolute Marks</option>
+        </select>
+        <label class="lbl">Grade Boundaries (%)</label>
+        <div class="g2" style="gap:8px;margin-top:8px">
+          <div><label class="lbl" style="margin-top:0">A ≥</label><input type="number" id="cfg-a" value="75"></div>
+          <div><label class="lbl" style="margin-top:0">B ≥</label><input type="number" id="cfg-b" value="60"></div>
+          <div><label class="lbl" style="margin-top:0">C ≥</label><input type="number" id="cfg-c" value="45"></div>
+          <div><label class="lbl" style="margin-top:0">D ≥</label><input type="number" id="cfg-d" value="40"></div>
+        </div>
+        <p style="font-size:11px;color:var(--muted);margin-top:10px">Below D → F (Fail)</p>
+        <button class="btn btn-primary" style="margin-top:18px;width:100%" onclick="saveConfig()">💾 Save Settings</button>
+      </div>
+      <div class="card">
+        <div class="sh"><div class="sh-line"></div><div class="sh-text">Subjects</div><div class="sh-rule"></div></div>
+        <div class="sub-tags" id="sub-tags"></div>
+        <div class="add-sub">
+          <input type="text" id="new-sub" placeholder="Add subject..." onkeydown="if(event.key==='Enter')addSubject()">
+          <button class="btn btn-primary btn-sm" onclick="addSubject()">Add</button>
+        </div>
+        <div style="margin-top:20px;padding:14px;background:var(--bg2);border-radius:8px;border:1px solid var(--border)">
+          <p style="font-size:11px;color:var(--muted);line-height:1.8">
+            <strong style="color:var(--teal)">Current Dept:</strong> Data Engineering<br>
+            <strong style="color:var(--teal)">Subjects:</strong> 8 core papers<br>
+            <strong style="color:var(--teal)">Semester:</strong> V (3rd Year)<br>
+            <strong style="color:var(--teal)">Total Students:</strong> <span id="cfg-count">210</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+let cfg = {
+  className: 'B.Tech Data Engineering — Sem V (2024–25)',
+  maxMarks: 100, passMark: 40, scale: 'percent',
+  subjects: ['Python & DSA','SQL & Databases','Big Data (Hadoop)','Spark & Kafka','ML Fundamentals','Cloud & DevOps','Data Viz & BI','ETL & Pipelines'],
+  gradeA: 75, gradeB: 60, gradeC: 45, gradeD: 40
+};
+
+const GRADE_COLORS = { A:'#4ade80', B:'#38bdf8', C:'#818cf8', D:'#fbbf24', F:'#f87171' };
+const GRADE_BG     = { A:'rgba(74,222,128,.12)', B:'rgba(56,189,248,.12)', C:'rgba(129,140,248,.12)', D:'rgba(251,191,36,.12)', F:'rgba(248,113,113,.12)' };
+const AVATAR_COLS  = ['#818cf8','#4ade80','#f472b6','#38bdf8','#e879f9','#fbbf24','#2dd4bf','#f97316','#a78bfa','#34d399'];
+
+let students = [];
+let barChart = null, doughnutChart = null;
+
+// PAGINATION
+let currentPage = 1;
+const PER_PAGE = 25;
+
+// ── NAV ───────────────────────────────────────────────────────────────────────
+const titles = {dashboard:'Dashboard',entry:'Manual Entry',import:'CSV Import',analysis:'Analytics',config:'Settings'};
+function nav(page) {
+  document.querySelectorAll('.nav-item').forEach((el,i) => {
+    el.classList.toggle('active', el.getAttribute('onclick').includes(page));
+  });
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+page).classList.add('active');
+  document.getElementById('topbar-title').textContent = titles[page];
+  if(page==='analysis') { currentPage=1; renderTable(); }
+  if(page==='dashboard') renderDashboard();
+  if(page==='entry') renderMarksInputs();
+}
+
+// ── AVATAR ────────────────────────────────────────────────────────────────────
+function avatarColor(name){ let h=0; for(let c of name) h=(h*31+c.charCodeAt(0))%AVATAR_COLS.length; return AVATAR_COLS[Math.abs(h)]; }
+
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+function renderSubTags() {
+  document.getElementById('sub-tags').innerHTML = cfg.subjects.map((s,i) =>
+    `<div class="sub-tag">${s}<button onclick="removeSub(${i})">×</button></div>`
+  ).join('');
+}
+function addSubject() {
+  const v=document.getElementById('new-sub').value.trim();
+  if(!v) return;
+  if(cfg.subjects.includes(v)){toast('Already exists');return;}
+  cfg.subjects.push(v); document.getElementById('new-sub').value='';
+  renderSubTags(); renderMarksInputs(); toast(`Added: ${v}`);
+}
+function removeSub(i){ cfg.subjects.splice(i,1); renderSubTags(); renderMarksInputs(); }
+function saveConfig() {
+  cfg.className = document.getElementById('cfg-class').value || cfg.className;
+  cfg.maxMarks  = +document.getElementById('cfg-max').value || 100;
+  cfg.passMark  = +document.getElementById('cfg-pass').value || 40;
+  cfg.scale     = document.getElementById('cfg-scale').value;
+  cfg.gradeA    = +document.getElementById('cfg-a').value;
+  cfg.gradeB    = +document.getElementById('cfg-b').value;
+  cfg.gradeC    = +document.getElementById('cfg-c').value;
+  cfg.gradeD    = +document.getElementById('cfg-d').value;
+  toast('Settings saved ✓');
+}
+
+// ── MARKS INPUTS ──────────────────────────────────────────────────────────────
+function renderMarksInputs() {
+  document.getElementById('marks-grid').innerHTML = cfg.subjects.map((s,i) =>
+    `<div class="mark-row">
+      <span class="mark-subject">${s}</span>
+      <input type="number" id="mk-${i}" min="0" max="${cfg.maxMarks}" placeholder="0–${cfg.maxMarks}"
+             oninput="updateMarkBar(${i})">
+      <div class="mark-bar"><div class="mark-bar-fill" id="mkb-${i}" style="width:0%"></div></div>
+      <span class="mark-out">/${cfg.maxMarks}</span>
+    </div>`
+  ).join('');
+}
+function updateMarkBar(i) {
+  const v=+document.getElementById(`mk-${i}`).value;
+  const pct=Math.min(100,v/cfg.maxMarks*100);
+  const bar=document.getElementById(`mkb-${i}`);
+  bar.style.width=pct+'%';
+  bar.style.background=pct>=(cfg.gradeA)?'#4ade80':pct>=(cfg.gradeB)?'#38bdf8':pct>=(cfg.gradeC)?'#818cf8':pct>=(cfg.gradeD)?'#fbbf24':'#f87171';
+}
+
+// ── STUDENT CRUD ──────────────────────────────────────────────────────────────
+function calcStudent(s) {
+  const total=s.marks.reduce((a,b)=>a+b,0);
+  const max=cfg.maxMarks*cfg.subjects.length;
+  const pct=max?+(total/max*100).toFixed(1):0;
+  const passed=s.marks.every(m=>m>=cfg.passMark);
+  const grade=calcGrade(pct);
+  return {total,pct,passed,grade};
+}
+function calcGrade(pct) {
+  if(pct>=cfg.gradeA) return 'A';
+  if(pct>=cfg.gradeB) return 'B';
+  if(pct>=cfg.gradeC) return 'C';
+  if(pct>=cfg.gradeD) return 'D';
+  return 'F';
+}
+function addStudent() {
+  const name=document.getElementById('stu-name').value.trim();
+  const roll=document.getElementById('stu-roll').value.trim();
+  if(!name||!roll){toast('Name & Roll required');return;}
+  const marks=cfg.subjects.map((_,i)=>{
+    const v=parseFloat(document.getElementById(`mk-${i}`)?.value);
+    return isNaN(v)?0:Math.min(v,cfg.maxMarks);
+  });
+  const ei=students.findIndex(s=>s.roll===roll);
+  if(ei>=0){students[ei]={name,roll,marks};toast(`Updated: ${name}`);}
+  else{students.push({name,roll,marks});toast(`Added: ${name}`);}
+  clearForm(); renderStudentsList(); updateBadge();
+}
+function clearForm() {
+  document.getElementById('stu-name').value='';
+  document.getElementById('stu-roll').value='';
+  cfg.subjects.forEach((_,i)=>{
+    const el=document.getElementById(`mk-${i}`);
+    if(el){el.value='';updateMarkBar(i);}
+  });
+  document.querySelectorAll('.stu-item').forEach(e=>e.classList.remove('sel'));
+}
+function editStudent(idx) {
+  const s=students[idx];
+  document.getElementById('stu-name').value=s.name;
+  document.getElementById('stu-roll').value=s.roll;
+  s.marks.forEach((m,i)=>{
+    const el=document.getElementById(`mk-${i}`);
+    if(el){el.value=m;updateMarkBar(i);}
+  });
+  document.querySelectorAll('.stu-item').forEach(e=>e.classList.remove('sel'));
+  document.querySelectorAll('.stu-item')[idx]?.classList.add('sel');
+}
+function deleteStudent(idx,e) {
+  e.stopPropagation();
+  students.splice(idx,1);
+  renderStudentsList(); updateBadge();
+  toast('Student removed');
+}
+
+function renderStudentsList() {
+  const q=(document.getElementById('stu-search')?.value||'').toLowerCase();
+  const el=document.getElementById('stu-list');
+  document.getElementById('stu-list-count').textContent=`(${students.length})`;
+  const filtered=students.filter((s,i)=>!q||s.name.toLowerCase().includes(q)||s.roll.includes(q));
+  if(!filtered.length){
+    el.innerHTML=`<div class="empty"><div class="ei">🎓</div><p>No students found.</p></div>`;
+    return;
+  }
+  el.innerHTML=filtered.map((s)=>{
+    const i=students.indexOf(s);
+    const st=calcStudent(s);
+    const col=avatarColor(s.name);
+    return `<div class="stu-item" onclick="editStudent(${i})">
+      <div class="stu-av" style="background:${col}18;color:${col}">${s.name[0]}</div>
+      <div style="flex:1;min-width:0">
+        <div class="stu-name">${s.name}</div>
+        <div class="stu-roll">#${s.roll}</div>
+      </div>
+      <span class="stu-pct" style="color:${GRADE_COLORS[st.grade]}">${st.pct}%</span>
+      <span class="badge ${st.passed?'badge-pass':'badge-fail'}">${st.passed?'PASS':'FAIL'}</span>
+      <button class="btn btn-ghost btn-sm" onclick="deleteStudent(${i},event)" style="padding:4px 8px;min-width:auto">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+function renderDashboard() {
+  if(!students.length){
+    ['d-total','d-pass','d-fail','d-avg'].forEach(id=>{
+      document.getElementById(id).textContent=id==='d-total'?'0':'—';
+    });
+    return;
+  }
+  const stats=students.map(calcStudent);
+  const pass=stats.filter(s=>s.passed).length;
+  const fail=students.length-pass;
+  const avg=(stats.reduce((a,s)=>a+(+s.pct),0)/students.length).toFixed(1);
+
+  document.getElementById('d-total').textContent=students.length;
+  document.getElementById('d-pass').textContent=(pass/students.length*100).toFixed(0)+'%';
+  document.getElementById('d-pass-n').textContent=`${pass} passed`;
+  document.getElementById('d-fail').textContent=fail;
+  document.getElementById('d-avg').textContent=avg+'%';
+
+  renderBarChart(stats);
+  renderDoughnutChart(stats);
+  renderToppers(stats);
+  renderSubjectInsights(stats);
+}
+
+function renderBarChart(stats) {
+  const ctx=document.getElementById('bar-chart').getContext('2d');
+  if(barChart) barChart.destroy();
+  const avgs=cfg.subjects.map((_,i)=>{
+    return +(students.reduce((a,s)=>a+(s.marks[i]||0),0)/students.length).toFixed(1);
+  });
+  barChart=new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels:cfg.subjects.map(s=>s.length>12?s.substring(0,12)+'…':s),
+      datasets:[{
+        data:avgs,
+        backgroundColor:avgs.map(v=>v>=cfg.gradeA?'rgba(74,222,128,.5)':v>=cfg.gradeB?'rgba(56,189,248,.5)':v>=cfg.gradeC?'rgba(129,140,248,.5)':v>=cfg.gradeD?'rgba(251,191,36,.5)':'rgba(248,113,113,.5)'),
+        borderColor:avgs.map(v=>v>=cfg.gradeA?'#4ade80':v>=cfg.gradeB?'#38bdf8':v>=cfg.gradeC?'#818cf8':v>=cfg.gradeD?'#fbbf24':'#f87171'),
+        borderWidth:1.5,borderRadius:6,borderSkipped:false
+      }]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` Avg: ${c.raw} / ${cfg.maxMarks}`}}},
+      scales:{
+        x:{grid:{color:'rgba(31,35,64,.8)'},ticks:{color:'#636890',font:{family:'JetBrains Mono',size:10}}},
+        y:{min:0,max:cfg.maxMarks,grid:{color:'rgba(31,35,64,.8)'},ticks:{color:'#636890',font:{family:'JetBrains Mono',size:10}}}
+      }
+    }
+  });
+}
+
+function renderDoughnutChart(stats) {
+  const ctx=document.getElementById('doughnut-chart').getContext('2d');
+  if(doughnutChart) doughnutChart.destroy();
+  const gc={A:0,B:0,C:0,D:0,F:0};
+  stats.forEach(s=>gc[s.grade]++);
+  const labels=Object.keys(gc).filter(k=>gc[k]>0);
+  doughnutChart=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels,datasets:[{
+      data:labels.map(k=>gc[k]),
+      backgroundColor:labels.map(k=>GRADE_COLORS[k]+'30'),
+      borderColor:labels.map(k=>GRADE_COLORS[k]),
+      borderWidth:2,hoverOffset:6
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,cutout:'65%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.label}: ${c.raw} students`}}}
+    }
+  });
+  document.getElementById('grade-legend').innerHTML=
+    labels.map(k=>`<div class="gl-item"><div class="gl-dot" style="background:${GRADE_COLORS[k]}"></div>Grade ${k} — ${gc[k]}</div>`).join('');
+}
+
+function renderToppers(stats) {
+  const sorted=[...students].map((s,i)=>({...s,pct:+stats[i].pct,grade:stats[i].grade,passed:stats[i].passed}))
+    .sort((a,b)=>b.pct-a.pct).slice(0,5);
+  const rankCls=['gold','silver','bronze','',''];
+  document.getElementById('toppers-list').innerHTML=sorted.map((s,i)=>
+    `<div class="topper-row">
+      <div class="topper-rank ${rankCls[i]}">${i+1}</div>
+      <div class="stu-av" style="background:${avatarColor(s.name)}18;color:${avatarColor(s.name)};width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;flex-shrink:0">${s.name[0]}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.name}</div>
+        <div style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace">#${s.roll}</div>
+      </div>
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;color:${GRADE_COLORS[s.grade]};text-align:right">${s.pct}%</div>
+        <div style="font-size:10px;color:${GRADE_COLORS[s.grade]};text-align:right">Grade ${s.grade}</div>
+      </div>
+    </div>`
+  ).join('');
+}
+
+function renderSubjectInsights(stats) {
+  const subData=cfg.subjects.map((s,i)=>{
+    const avg=students.reduce((a,st)=>a+(st.marks[i]||0),0)/students.length;
+    const pass=students.filter(st=>st.marks[i]>=cfg.passMark).length;
+    return {name:s,avg:+avg.toFixed(1),passRate:+(pass/students.length*100).toFixed(0)};
+  });
+  document.getElementById('subject-insights').innerHTML=subData.map(s=>{
+    const col=s.avg>=cfg.gradeA?'#4ade80':s.avg>=cfg.gradeB?'#38bdf8':s.avg>=cfg.gradeC?'#818cf8':s.avg>=cfg.gradeD?'#fbbf24':'#f87171';
+    return `<div class="sub-insight">
+      <div class="sub-insight-name">
+        <span>${s.name.length>22?s.name.substring(0,22)+'…':s.name}</span>
+        <span style="color:${col}">${s.avg} avg · ${s.passRate}% pass</span>
+      </div>
+      <div class="sub-bar-bg"><div class="sub-bar-fill" style="width:${s.avg}%;background:${col}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ── ANALYSIS TABLE ────────────────────────────────────────────────────────────
+function getFilteredSorted() {
+  const grade=document.getElementById('f-grade')?.value||'';
+  const status=document.getElementById('f-status')?.value||'';
+  const sort=document.getElementById('f-sort')?.value||'roll';
+  const q=(document.getElementById('f-search')?.value||'').toLowerCase();
+  let data=students.map((s,i)=>({...s,i,...calcStudent(s)}));
+  if(grade) data=data.filter(s=>s.grade===grade);
+  if(status) data=data.filter(s=>(s.passed?'PASS':'FAIL')===status);
+  if(q) data=data.filter(s=>s.name.toLowerCase().includes(q)||s.roll.includes(q));
+  if(sort==='pct-desc') data.sort((a,b)=>b.pct-a.pct);
+  else if(sort==='pct-asc') data.sort((a,b)=>a.pct-b.pct);
+  else if(sort==='name') data.sort((a,b)=>a.name.localeCompare(b.name));
+  else data.sort((a,b)=>a.roll.localeCompare(b.roll));
+  return data;
+}
+
+function renderTable() {
+  if(!students.length){
+    document.getElementById('tbl-head').innerHTML='';
+    document.getElementById('tbl-body').innerHTML='<tr><td colspan="15"><div class="empty"><div class="ei">📊</div><p>No data. Add students first.</p></div></td></tr>';
+    document.getElementById('pagination').innerHTML='';
+    return;
+  }
+  const data=getFilteredSorted();
+  const total=data.length;
+  const pages=Math.ceil(total/PER_PAGE)||1;
+  if(currentPage>pages) currentPage=1;
+  const slice=data.slice((currentPage-1)*PER_PAGE, currentPage*PER_PAGE);
+
+  document.getElementById('tbl-count').textContent=`Showing ${slice.length} of ${total}`;
+
+  document.getElementById('tbl-head').innerHTML=`<tr>
+    <th>#</th><th>Name</th><th>Roll</th>
+    ${cfg.subjects.map(s=>`<th title="${s}">${s.substring(0,8)}…</th>`).join('')}
+    <th>Total</th><th>%</th><th>Grade</th><th>Status</th>
+  </tr>`;
+
+  document.getElementById('tbl-body').innerHTML=slice.map((s,ri)=>{
+    const gc=GRADE_COLORS[s.grade];
+    return `<tr>
+      <td style="color:var(--muted);font-family:'JetBrains Mono',monospace">${(currentPage-1)*PER_PAGE+ri+1}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="width:26px;height:26px;border-radius:50%;background:${avatarColor(s.name)}18;color:${avatarColor(s.name)};display:grid;place-items:center;font-size:11px;font-weight:700;flex-shrink:0">${s.name[0]}</div>
+          <span style="font-weight:500">${s.name}</span>
+        </div>
+      </td>
+      <td style="color:var(--muted);font-family:'JetBrains Mono',monospace">${s.roll}</td>
+      ${s.marks.map((m,mi)=>{
+        const pct=(m/cfg.maxMarks)*100;
+        const col=pct>=cfg.gradeA?'#4ade80':pct>=cfg.gradeB?'#38bdf8':pct>=cfg.gradeC?'#818cf8':pct>=cfg.gradeD?'#fbbf24':'#f87171';
+        const fail=m<cfg.passMark;
+        return `<td style="font-family:'JetBrains Mono',monospace;color:${col}${fail?';font-weight:600':''}">${m}${fail?'<span style="font-size:8px;opacity:.6">✕</span>':''}</td>`;
+      }).join('')}
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:600">${s.total}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${gc}">${s.pct}%</td>
+      <td><div class="g-badge" style="background:${GRADE_BG[s.grade]};color:${gc}">${s.grade}</div></td>
+      <td><span class="badge ${s.passed?'badge-pass':'badge-fail'}">${s.passed?'PASS':'FAIL'}</span></td>
+    </tr>`;
+  }).join('');
+
+  // Pagination
+  const pg=document.getElementById('pagination');
+  if(pages<=1){pg.innerHTML='';return;}
+  let btns=`<button class="pg-btn" onclick="gotoPage(${currentPage-1})" ${currentPage===1?'disabled':''}>←</button>`;
+  const range=5, half=Math.floor(range/2);
+  let start=Math.max(1,currentPage-half), end=Math.min(pages,start+range-1);
+  if(end-start<range-1) start=Math.max(1,end-range+1);
+  if(start>1) btns+=`<button class="pg-btn" onclick="gotoPage(1)">1</button>${start>2?'<span class="pg-info">…</span>':''}`;
+  for(let p=start;p<=end;p++) btns+=`<button class="pg-btn ${p===currentPage?'':''}${p===currentPage?'" style="border-color:var(--p);color:var(--p)':''}'" onclick="gotoPage(${p})">${p}</button>`;
+  if(end<pages) btns+=`${end<pages-1?'<span class="pg-info">…</span>':''}<button class="pg-btn" onclick="gotoPage(${pages})">${pages}</button>`;
+  btns+=`<button class="pg-btn" onclick="gotoPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>→</button>`;
+  btns+=`<span class="pg-info">Page ${currentPage}/${pages}</span>`;
+  pg.innerHTML=btns;
+}
+
+function gotoPage(p){
+  currentPage=p;
+  renderTable();
+  document.querySelector('.tbl-wrap')?.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ── CSV ───────────────────────────────────────────────────────────────────────
+function downloadTemplate() {
+  const h=['Name','Roll',...cfg.subjects].join(',');
+  const ex=['Priya Sharma','001',...cfg.subjects.map(()=>Math.floor(Math.random()*41+60))].join(',');
+  downloadBlob([h,ex].join('\n'),'de_result_template.csv','text/csv');
+  toast('Template downloaded ✓');
+}
+function handleCSVFile(e){ const f=e.target.files[0]; if(f) parseCSV(f); }
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.name.endsWith('.csv')) parseCSV(f);
+  else toast('Please drop a .csv file');
+}
+function parseCSV(file){
+  const r=new FileReader();
+  r.onload=e=>{
+    const lines=e.target.result.trim().split('\n');
+    let added=0,skip=0;
+    lines.slice(1).forEach(line=>{
+      if(!line.trim()) return;
+      const c=line.split(',').map(s=>s.trim());
+      const name=c[0],roll=c[1];
+      if(!name||!roll){skip++;return;}
+      const marks=cfg.subjects.map((_,i)=>{
+        const v=parseFloat(c[2+i]);
+        return isNaN(v)?0:Math.min(v,cfg.maxMarks);
+      });
+      const ei=students.findIndex(s=>s.roll===roll);
+      if(ei>=0) students[ei]={name,roll,marks};
+      else{students.push({name,roll,marks});added++;}
+    });
+    renderStudentsList(); updateBadge();
+    toast(`Imported ${added} students${skip?' ('+skip+' skipped)':''}`);
+    document.getElementById('csv-status').innerHTML=
+      `<div style="background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);border-radius:8px;padding:12px;font-size:12px;color:var(--green)">
+        ✓ Parsed ${lines.length-1} rows · ${added} added · ${skip} skipped
+      </div>`;
+  };
+  r.readAsText(file);
+}
+
+// ── EXPORTS ───────────────────────────────────────────────────────────────────
+function exportCSV(){
+  if(!students.length){toast('No data');return;}
+  const stats=students.map(calcStudent);
+  const h=['#','Name','Roll',...cfg.subjects,'Total','Percentage','Grade','Status'].join(',');
+  const rows=students.map((s,i)=>{
+    const st=stats[i];
+    return [i+1,s.name,s.roll,...s.marks,st.total,st.pct+'%',st.grade,st.passed?'PASS':'FAIL'].join(',');
+  });
+  downloadBlob([h,...rows].join('\n'),`DE_Results_Full.csv`,'text/csv');
+  toast('CSV exported ✓');
+}
+function exportPassCSV(){
+  const orig=students.slice();
+  students=students.filter((_,i)=>calcStudent(_).passed);
+  exportCSV(); students=orig;
+}
+function exportFailCSV(){
+  const orig=students.slice();
+  students=students.filter((_,i)=>!calcStudent(_).passed);
+  const stats=students.map(calcStudent);
+  const h=['#','Name','Roll',...cfg.subjects,'Total','Percentage','Grade'].join(',');
+  const rows=students.map((s,i)=>{const st=stats[i];return [i+1,s.name,s.roll,...s.marks,st.total,st.pct+'%',st.grade].join(',');});
+  downloadBlob([h,...rows].join('\n'),'DE_Results_Failed.csv','text/csv');
+  students=orig; toast('Fail list exported ✓');
+}
+function exportPDF(){
+  if(!students.length){toast('No data');return;}
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({orientation:'landscape'});
+  const stats=students.map(calcStudent);
+  const pass=stats.filter(s=>s.passed).length;
+  const avg=(stats.reduce((a,s)=>a+(+s.pct),0)/students.length).toFixed(1);
+
+  doc.setFillColor(7,8,15); doc.rect(0,0,297,210,'F');
+  doc.setFont('helvetica','bold'); doc.setFontSize(20); doc.setTextColor(129,140,248);
+  doc.text('DataScope — Result Report', 14, 18);
+  doc.setFont('helvetica','normal'); doc.setFontSize(11); doc.setTextColor(180,180,200);
+  doc.text(cfg.className, 14, 26);
+  doc.setFontSize(9); doc.setTextColor(100,100,140);
+  doc.text(`Generated: ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})}  |  Total: ${students.length}  |  Pass: ${pass} (${(pass/students.length*100).toFixed(0)}%)  |  Fail: ${students.length-pass}  |  Class Avg: ${avg}%`, 14, 33);
+
+  doc.autoTable({
+    startY:40,
+    head:[['#','Name','Roll',...cfg.subjects.map(s=>s.length>10?s.substring(0,10)+'…':s),'Total','%','Grade','Status']],
+    body:students.map((s,i)=>{const st=stats[i];return [i+1,s.name,s.roll,...s.marks,st.total,st.pct+'%',st.grade,st.passed?'PASS':'FAIL'];}),
+    styles:{fontSize:8,font:'helvetica',textColor:[220,220,240],fillColor:[13,15,28]},
+    headStyles:{fillColor:[17,20,40],textColor:[129,140,248],fontStyle:'bold'},
+    alternateRowStyles:{fillColor:[17,20,36]},
+    columnStyles:{0:{cellWidth:8},1:{cellWidth:36}},
+    willDrawCell:(d)=>{
+      if(d.section==='body'&&d.column.index===d.table.columns.length-1){
+        if(d.cell.raw==='PASS') doc.setTextColor(74,222,128);
+        else if(d.cell.raw==='FAIL') doc.setTextColor(248,113,113);
+      }
+    }
+  });
+  doc.save(`DataEngineering_Results_${new Date().toISOString().slice(0,10)}.pdf`);
+  toast('PDF exported ✓');
+}
+
+function downloadBlob(c,f,t){
+  const b=new Blob([c],{type:t});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(b); a.download=f; a.click();
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+let _tt;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_tt); _tt=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ── BADGE ─────────────────────────────────────────────────────────────────────
+function updateBadge(){
+  const n=students.length;
+  document.getElementById('sb-count').textContent=n;
+  document.getElementById('cfg-count').textContent=n;
+  document.getElementById('stu-list-count').textContent=`(${n})`;
+}
+
+// ── DEMO DATA (210 Data Engineering students) ─────────────────────────────────
+const DEMO = [{"name":"Richa Mehta","roll":"001","marks":[22,43,21,39,14,19,41,43]},{"name":"Ekta Mukherjee","roll":"002","marks":[61,64,76,54,79,84,75,81]},{"name":"Kunal Oberoi","roll":"003","marks":[59,65,26,52,54,52,45,54]},{"name":"Krishna Jain","roll":"004","marks":[60,57,48,53,69,67,42,47]},{"name":"Jasmine Malhotra","roll":"005","marks":[65,60,74,68,73,53,80,74]},{"name":"Swati Dubey","roll":"006","marks":[77,85,76,77,83,64,71,56]},{"name":"Piyush Banerjee","roll":"007","marks":[91,65,85,68,51,62,80,64]},{"name":"Richa Singh","roll":"008","marks":[56,72,82,78,81,54,91,59]},{"name":"Sneha Mishra","roll":"009","marks":[75,92,48,70,60,49,91,57]},{"name":"Lakshmi Verma","roll":"010","marks":[79,89,84,89,82,91,56,92]},{"name":"Tushar Kaur","roll":"011","marks":[23,43,11,11,10,40,38,45]},{"name":"Swati Oberoi","roll":"012","marks":[69,67,61,58,78,61,57,80]},{"name":"Pushkar Malhotra","roll":"013","marks":[65,53,40,50,57,63,70,63]},{"name":"Saloni Krishnan","roll":"014","marks":[70,59,40,46,55,46,65,57]},{"name":"Mehul Gupta","roll":"015","marks":[77,80,62,56,71,74,85,59]},{"name":"Lalit Singh","roll":"016","marks":[82,79,71,77,78,64,78,59]},{"name":"Ramesh Desai","roll":"017","marks":[76,100,87,100,79,76,92,97]},{"name":"Rohit Mishra","roll":"018","marks":[47,54,52,63,52,42,74,49]},{"name":"Vedant Saxena","roll":"019","marks":[99,72,57,80,69,70,78,86]},{"name":"Om Kaur","roll":"020","marks":[67,50,76,74,82,55,77,73]},{"name":"Akash Pawar","roll":"021","marks":[63,73,52,63,72,71,85,80]},{"name":"Mukul Mathur","roll":"022","marks":[54,49,36,53,69,74,54,47]},{"name":"Dhruv Desai","roll":"023","marks":[85,57,77,59,58,53,63,67]},{"name":"Sharad Oberoi","roll":"024","marks":[68,89,72,65,86,78,77,34]},{"name":"Mukul Dey","roll":"025","marks":[41,21,19,39,44,10,45,24]},{"name":"Pavan Goswami","roll":"026","marks":[39,55,40,60,36,54,53,42]},{"name":"Harsh Sharma","roll":"027","marks":[54,52,50,62,49,52,41,53]},{"name":"Rupali Patel","roll":"028","marks":[68,60,80,62,70,75,74,82]},{"name":"Komal Pandey","roll":"029","marks":[46,77,47,41,81,82,69,62]},{"name":"Shobha Pillai","roll":"030","marks":[75,67,77,52,59,91,59,69]},{"name":"Siddharth Iyer","roll":"031","marks":[57,62,44,45,38,42,38,64]},{"name":"Vishal Joshi","roll":"032","marks":[52,61,56,64,84,65,76,61]},{"name":"Mayur Patel","roll":"033","marks":[73,94,95,83,88,83,85,100]},{"name":"Kiara Reddy","roll":"034","marks":[76,72,69,59,60,39,76,53]},{"name":"Sudhir Gupta","roll":"035","marks":[93,94,90,81,88,92,82,88]},{"name":"Riddhi Desai","roll":"036","marks":[52,61,42,77,72,51,49,52]},{"name":"Ayaan Goswami","roll":"037","marks":[54,61,27,41,79,57,61,43]},{"name":"Rushil Kumar","roll":"038","marks":[45,35,27,27,20,23,47,45]},{"name":"Vivek Narang","roll":"039","marks":[61,46,72,53,57,55,49,55]},{"name":"Esha Verma","roll":"040","marks":[47,76,55,51,55,46,75,57]},{"name":"Vivek Joshi","roll":"041","marks":[53,76,54,55,71,58,47,45]},{"name":"Suresh Dey","roll":"042","marks":[73,90,89,96,83,95,93,91]},{"name":"Jiya Dey","roll":"043","marks":[52,77,49,67,66,45,42,55]},{"name":"Saloni Narang","roll":"044","marks":[67,72,72,77,94,73,56,77]},{"name":"Om Dey","roll":"045","marks":[68,84,75,74,72,63,93,68]},{"name":"Rashmi Pillai","roll":"046","marks":[73,74,66,69,69,59,100,76]},{"name":"Akash Mukherjee","roll":"047","marks":[51,64,43,45,56,56,55,73]},{"name":"Riddhi Trivedi","roll":"048","marks":[35,44,46,34,45,38,45,44]},{"name":"Gauri Pawar","roll":"049","marks":[97,88,83,69,86,84,80,97]},{"name":"Jiya Banerjee","roll":"050","marks":[61,47,68,58,54,68,100,53]},{"name":"Janvi Kapoor","roll":"051","marks":[20,44,19,24,47,8,33,37]},{"name":"Sangita Prasad","roll":"052","marks":[71,79,83,37,71,70,51,81]},{"name":"Sarita Agarwal","roll":"053","marks":[77,75,52,80,91,68,61,85]},{"name":"Mohit Jain","roll":"054","marks":[46,52,48,58,72,42,52,42]},{"name":"Roma Kulkarni","roll":"055","marks":[55,70,62,71,66,61,87,79]},{"name":"Nupoor Nair","roll":"056","marks":[91,76,56,77,72,67,95,72]},{"name":"Faiz Patel","roll":"057","marks":[72,46,87,62,59,64,96,58]},{"name":"Dhruv Pillai","roll":"058","marks":[66,81,25,40,73,35,49,48]},{"name":"Disha Kapoor","roll":"059","marks":[71,89,72,57,75,69,74,70]},{"name":"Sourabh Doshi","roll":"060","marks":[42,68,57,52,71,25,52,41]},{"name":"Arjun Pillai","roll":"061","marks":[82,80,96,82,87,73,83,98]},{"name":"Mansi Goswami","roll":"062","marks":[27,22,48,57,30,34,14,15]},{"name":"Trupti Pillai","roll":"063","marks":[62,52,25,37,64,71,53,53]},{"name":"Disha Bhatt","roll":"064","marks":[100,92,97,83,100,91,92,86]},{"name":"Rajan Saxena","roll":"065","marks":[93,100,75,100,74,58,99,90]},{"name":"Ayesha Joshi","roll":"066","marks":[76,65,80,73,89,60,73,69]},{"name":"Om Rajan","roll":"067","marks":[76,96,100,90,100,89,98,89]},{"name":"Neha Kulkarni","roll":"068","marks":[49,89,58,64,64,64,75,60]},{"name":"Nilesh Lal","roll":"069","marks":[86,91,59,83,86,57,80,69]},{"name":"Shivam Acharya","roll":"070","marks":[16,45,33,29,42,25,45,23]},{"name":"Sarika Jain","roll":"071","marks":[79,53,41,53,53,45,49,46]},{"name":"Zara Pawar","roll":"072","marks":[60,58,51,68,77,40,74,40]},{"name":"Parth Joshi","roll":"073","marks":[100,86,75,75,80,96,80,84]},{"name":"Mira Shah","roll":"074","marks":[70,86,53,50,69,63,71,80]},{"name":"Ronak Desai","roll":"075","marks":[25,49,53,47,53,38,51,74]},{"name":"Saloni Joshi","roll":"076","marks":[72,90,71,43,71,59,74,54]},{"name":"Zoya Bose","roll":"077","marks":[36,43,30,30,17,48,41,31]},{"name":"Puja Nair","roll":"078","marks":[41,43,6,47,28,25,29,26]},{"name":"Kunal Pillai","roll":"079","marks":[60,62,59,56,69,58,53,64]},{"name":"Shobha Bhatt","roll":"080","marks":[65,64,72,69,97,63,66,80]},{"name":"Usha Reddy","roll":"081","marks":[63,42,64,50,71,39,50,61]},{"name":"Gauri Mishra","roll":"082","marks":[68,71,72,71,56,69,81,76]},{"name":"Vedant Pawar","roll":"083","marks":[62,53,47,55,61,72,50,59]},{"name":"Deepa Nair","roll":"084","marks":[69,91,72,75,73,72,72,81]},{"name":"Omkar Iyer","roll":"085","marks":[97,89,78,100,97,75,85,80]},{"name":"Juhi Mishra","roll":"086","marks":[64,72,57,67,51,71,56,89]},{"name":"Sanjukta Mukherjee","roll":"087","marks":[73,72,98,83,81,79,100,99]},{"name":"Suresh Reddy","roll":"088","marks":[93,76,84,57,83,97,94,91]},{"name":"Reema Ghosh","roll":"089","marks":[69,66,51,79,93,59,58,80]},{"name":"Rishab Shah","roll":"090","marks":[62,56,70,55,41,62,37,55]},{"name":"Kalpesh Naik","roll":"091","marks":[55,61,53,45,76,55,55,45]},{"name":"Naveen Iyer","roll":"092","marks":[76,96,85,82,84,92,75,89]},{"name":"Rajan Dey","roll":"093","marks":[55,30,43,59,55,57,53,41]},{"name":"Sarthak Rajan","roll":"094","marks":[77,87,77,55,56,61,61,84]},{"name":"Jasmine Acharya","roll":"095","marks":[69,71,56,79,61,68,87,73]},{"name":"Santosh Saxena","roll":"096","marks":[82,84,73,56,73,92,64,65]},{"name":"Sachin Sharma","roll":"097","marks":[58,60,62,71,62,59,69,58]},{"name":"Jiya Kulkarni","roll":"098","marks":[58,86,65,55,70,66,88,69]},{"name":"Vrinda Kapoor","roll":"099","marks":[67,74,61,71,67,77,93,60]},{"name":"Jiya Krishnan","roll":"100","marks":[88,70,85,80,81,55,64,92]},{"name":"Hema Nair","roll":"101","marks":[79,91,97,94,100,94,85,88]},{"name":"Amrita Hegde","roll":"102","marks":[45,43,35,38,26,27,25,38]},{"name":"Tejas Dubey","roll":"103","marks":[53,55,43,64,62,57,47,60]},{"name":"Rajan Das","roll":"104","marks":[100,79,81,68,68,78,67,100]},{"name":"Swati Lal","roll":"105","marks":[46,69,66,47,38,60,42,39]},{"name":"Darshan Kaur","roll":"106","marks":[78,81,86,87,76,72,73,77]},{"name":"Lalit Pandey","roll":"107","marks":[100,89,72,93,70,76,53,87]},{"name":"Vaibhav Dey","roll":"108","marks":[48,48,44,47,58,56,27,52]},{"name":"Archana Trivedi","roll":"109","marks":[51,68,50,58,64,53,42,57]},{"name":"Shital Shah","roll":"110","marks":[68,54,62,56,51,57,66,45]},{"name":"Darshan Pillai","roll":"111","marks":[60,42,30,64,41,59,53,51]},{"name":"Lakshmi Prasad","roll":"112","marks":[100,83,57,82,100,66,100,80]},{"name":"Mansi Sinha","roll":"113","marks":[38,44,46,57,47,48,65,52]},{"name":"Nikhil Goswami","roll":"114","marks":[44,34,51,66,71,53,54,48]},{"name":"Suresh Naik","roll":"115","marks":[57,92,79,83,62,83,91,84]},{"name":"Bharat Oberoi","roll":"116","marks":[35,44,37,45,42,42,31,53]},{"name":"Renu Pawar","roll":"117","marks":[86,57,86,72,68,69,60,89]},{"name":"Vansh Iyer","roll":"118","marks":[60,51,47,61,46,67,81,55]},{"name":"Swapnil Jain","roll":"119","marks":[44,45,42,33,29,23,23,32]},{"name":"Preeti Nair","roll":"120","marks":[52,84,58,80,62,67,53,44]},{"name":"Prachi Kulkarni","roll":"121","marks":[85,85,74,89,85,88,91,100]},{"name":"Rakesh Saxena","roll":"122","marks":[48,58,28,33,34,44,42,8]},{"name":"Mehul Chandra","roll":"123","marks":[74,100,74,96,80,78,85,100]},{"name":"Darshan Prasad","roll":"124","marks":[68,52,76,68,53,89,62,61]},{"name":"Mahesh Acharya","roll":"125","marks":[62,61,48,51,48,65,41,56]},{"name":"Mehul Rajan","roll":"126","marks":[86,69,59,52,56,69,82,52]},{"name":"Pavan Saxena","roll":"127","marks":[56,76,77,49,100,50,78,56]},{"name":"Sourabh Das","roll":"128","marks":[50,15,55,62,45,70,55,53]},{"name":"Darshan Mathur","roll":"129","marks":[90,91,65,69,68,89,85,62]},{"name":"Richa Lal","roll":"130","marks":[34,75,58,57,49,46,35,47]},{"name":"Varsha Naik","roll":"131","marks":[51,78,63,69,69,52,80,48]},{"name":"Suresh Trivedi","roll":"132","marks":[69,79,43,53,72,60,96,62]},{"name":"Vinita Prasad","roll":"133","marks":[80,100,92,84,84,84,97,91]},{"name":"Supriya Trivedi","roll":"134","marks":[38,70,66,69,66,69,51,61]},{"name":"Parth Dubey","roll":"135","marks":[45,64,61,21,62,64,62,46]},{"name":"Janvi Pandey","roll":"136","marks":[81,77,87,54,69,75,75,81]},{"name":"Kavya Patel","roll":"137","marks":[88,71,74,74,66,65,84,67]},{"name":"Nisha Rajan","roll":"138","marks":[62,70,45,75,68,67,63,45]},{"name":"Khushi Gupta","roll":"139","marks":[49,40,36,57,53,52,53,46]},{"name":"Sanket Joshi","roll":"140","marks":[60,23,29,28,35,29,31,18]},{"name":"Ira Dey","roll":"141","marks":[81,84,78,81,93,88,81,89]},{"name":"Anika Sinha","roll":"142","marks":[89,95,92,85,83,93,96,90]},{"name":"Mira Hegde","roll":"143","marks":[59,69,53,76,73,60,60,43]},{"name":"Nupoor Verma","roll":"144","marks":[55,45,73,55,55,77,51,73]},{"name":"Vishal Saxena","roll":"145","marks":[28,21,44,0,45,35,46,36]},{"name":"Radha Pawar","roll":"146","marks":[29,36,11,19,23,46,22,12]},{"name":"Dev Joshi","roll":"147","marks":[60,70,90,64,88,70,84,69]},{"name":"Sarita Shah","roll":"148","marks":[51,46,34,62,55,55,54,73]},{"name":"Richa Agarwal","roll":"149","marks":[35,19,34,28,28,38,16,41]},{"name":"Nakul Reddy","roll":"150","marks":[26,28,50,24,36,53,28,32]},{"name":"Jai Mehta","roll":"151","marks":[58,85,74,74,65,70,75,78]},{"name":"Sahil Pandey","roll":"152","marks":[49,45,0,7,41,37,26,6]},{"name":"Sarita Goswami","roll":"153","marks":[74,39,36,56,33,51,48,68]},{"name":"Renu Pillai","roll":"154","marks":[39,62,71,63,58,64,75,64]},{"name":"Ravi Shah","roll":"155","marks":[80,70,81,37,62,86,61,66]},{"name":"Sanjukta Banerjee","roll":"156","marks":[58,72,13,63,54,58,42,56]},{"name":"Aarav Jain","roll":"157","marks":[59,73,46,50,67,57,41,60]},{"name":"Gargi Pillai","roll":"158","marks":[62,75,85,89,73,69,80,75]},{"name":"Soham Kapoor","roll":"159","marks":[83,88,67,83,72,93,100,91]},{"name":"Preeti Banerjee","roll":"160","marks":[25,43,57,53,63,49,64,81]},{"name":"Lata Trivedi","roll":"161","marks":[67,77,69,100,87,71,91,100]},{"name":"Avni Patel","roll":"162","marks":[67,73,100,86,72,93,84,90]},{"name":"Ishita Malhotra","roll":"163","marks":[53,49,74,75,65,67,91,70]},{"name":"Pranav Goswami","roll":"164","marks":[59,65,49,63,69,38,60,19]},{"name":"Rajan Mukherjee","roll":"165","marks":[57,75,80,57,56,69,72,68]},{"name":"Vipul Narang","roll":"166","marks":[73,69,72,95,69,81,75,30]},{"name":"Sumit Pawar","roll":"167","marks":[39,21,47,76,48,52,50,61]},{"name":"Mira Doshi","roll":"168","marks":[57,66,46,64,43,45,58,71]},{"name":"Aparna Sinha","roll":"169","marks":[75,71,70,55,56,66,61,50]},{"name":"Puja Pillai","roll":"170","marks":[46,48,47,62,29,73,47,59]},{"name":"Bharat Saxena","roll":"171","marks":[65,87,66,64,73,89,71,75]},{"name":"Sameer Chatterjee","roll":"172","marks":[57,77,62,61,53,70,48,58]},{"name":"Rajesh Rao","roll":"173","marks":[100,100,67,97,84,83,83,64]},{"name":"Aditya Agarwal","roll":"174","marks":[36,57,44,55,55,55,42,75]},{"name":"Hardik Pandey","roll":"175","marks":[51,47,46,63,48,52,55,24]},{"name":"Avni Chatterjee","roll":"176","marks":[57,59,60,68,59,54,60,63]},{"name":"Darshan Patel","roll":"177","marks":[77,100,60,73,83,56,84,68]},{"name":"Muskan Acharya","roll":"178","marks":[64,91,75,52,67,40,83,58]},{"name":"Roma Banerjee","roll":"179","marks":[69,76,79,63,79,74,94,55]},{"name":"Puja Rao","roll":"180","marks":[49,57,36,62,61,78,45,52]},{"name":"Renu Naik","roll":"181","marks":[58,57,71,90,53,65,78,56]},{"name":"Priya Kumar","roll":"182","marks":[52,70,87,79,44,74,89,73]},{"name":"Kartik Kapoor","roll":"183","marks":[84,69,68,72,56,76,76,86]},{"name":"Suresh Jain","roll":"184","marks":[55,59,50,63,70,41,50,42]},{"name":"Sanya Saxena","roll":"185","marks":[64,70,67,87,72,62,51,71]},{"name":"Mehul Desai","roll":"186","marks":[57,35,49,51,43,67,50,57]},{"name":"Sumit Joshi","roll":"187","marks":[52,73,55,48,81,78,71,79]},{"name":"Harini Narang","roll":"188","marks":[100,86,75,87,66,89,86,72]},{"name":"Ishaan Sinha","roll":"189","marks":[82,54,74,66,73,83,92,81]},{"name":"Arjun Sinha","roll":"190","marks":[73,63,63,50,59,54,59,30]},{"name":"Rakesh Bhatt","roll":"191","marks":[80,89,68,60,71,84,69,69]},{"name":"Rajesh Trivedi","roll":"192","marks":[56,65,52,42,73,60,83,63]},{"name":"Savita Kapoor","roll":"193","marks":[85,75,69,69,68,85,65,56]},{"name":"Reema Mukherjee","roll":"194","marks":[71,95,80,78,83,69,86,91]},{"name":"Ujjwal Dey","roll":"195","marks":[80,56,76,55,91,72,85,71]},{"name":"Shailesh Krishnan","roll":"196","marks":[93,57,63,66,83,78,75,72]},{"name":"Vishal Oberoi","roll":"197","marks":[79,69,69,67,80,81,71,58]},{"name":"Karan Naik","roll":"198","marks":[100,90,77,99,80,81,100,84]},{"name":"Atul Mukherjee","roll":"199","marks":[53,53,56,68,78,47,31,37]},{"name":"Pooja Oberoi","roll":"200","marks":[32,31,41,31,43,37,32,23]},{"name":"Jiya Dubey","roll":"201","marks":[35,50,52,53,60,58,30,36]},{"name":"Savita Mehta","roll":"202","marks":[49,78,62,49,71,61,52,49]},{"name":"Shubham Mehta","roll":"203","marks":[91,73,77,100,62,95,72,75]},{"name":"Mira Singh","roll":"204","marks":[69,91,65,70,61,67,91,61]},{"name":"Ajay Kaur","roll":"205","marks":[81,77,80,94,70,77,94,82]},{"name":"Saransh Kulkarni","roll":"206","marks":[86,81,75,100,75,77,88,97]},{"name":"Nandini Kapoor","roll":"207","marks":[72,84,76,52,65,89,83,65]},{"name":"Shailesh Kumar","roll":"208","marks":[59,40,60,42,72,69,59,62]},{"name":"Om Singh","roll":"209","marks":[99,88,55,83,71,62,88,74]},{"name":"Balaji Pillai","roll":"210","marks":[67,71,58,80,59,44,61,76]}];
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+function init() {
+  renderSubTags();
+  renderMarksInputs();
+  students = DEMO;
+  renderStudentsList();
+  updateBadge();
+  renderDashboard();
+}
+
+init();
+</script>
+</body>
+</html>
